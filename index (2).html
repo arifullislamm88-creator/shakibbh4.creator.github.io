@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Loop Cast</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+<style>
+/* Layout: app shell; bottom bar on phones, sidebar on wide screens; calm slate with one teal accent */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#0f1b24; --muted:#566773; --line:#dde4e9;
+  --accent:#0a6e6a; --on-accent:#ffffff; --soft:#e2f1f0; --live:#c4222f; --live-soft:#fdeaec; --warn:#8a5a00; --warn-soft:#fff2d6;
+  --head:"Sora",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1216; --surface:#141d23; --ink:#e8eef2; --muted:#9eafba; --line:#26333c; --accent:#3cbdb5; --on-accent:#04201e; --soft:#12332f; --live:#ff6873; --live-soft:#3a171c; --warn:#ffc960; --warn-soft:#342811; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1216; --surface:#141d23; --ink:#e8eef2; --muted:#9eafba; --line:#26333c; --accent:#3cbdb5; --on-accent:#04201e; --soft:#12332f; --live:#ff6873; --live-soft:#3a171c; --warn:#ffc960; --warn-soft:#342811; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 14.5px/1.55 var(--body)}
+h1,h2,h3,p{margin:0}
+h1{font:800 1.5rem/1.25 var(--head);letter-spacing:-.01em}
+h2{font:700 1.02rem/1.3 var(--head)}
+.muted{color:var(--muted)}
+svg.i{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand{display:flex;align-items:center;gap:.55rem;font:800 1.1rem var(--head)}
+.brand b{display:grid;place-items:center;width:2rem;height:2rem;border-radius:9px;background:var(--accent);color:var(--on-accent)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:.45rem;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600;border-radius:10px;padding:.6rem 1rem;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn.danger{background:var(--surface);border-color:var(--live);color:var(--live)}
+.btn.sm{padding:.35rem .7rem;font-size:.85rem}
+.btn.block{width:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem;min-width:0}
+.stack{display:flex;flex-direction:column;gap:1rem}
+.between{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:.35rem;border-radius:99px;padding:.15rem .65rem;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--accent);text-decoration:none;white-space:nowrap}
+.chip.live{background:var(--live-soft);color:var(--live)}
+.chip.wait{background:var(--warn-soft);color:var(--warn)}
+.chip.off{background:var(--bg);color:var(--muted)}
+.chip.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+.welcome{max-width:24rem;margin-inline:auto;padding-block:5rem 2rem;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));text-align:center}
+.welcome .brand{justify-content:center;font-size:1.7rem;margin-bottom:2rem}
+.welcome .btn{margin:1.5rem 0 1rem}
+
+header.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.9rem}
+.wrap{max-width:56rem;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:6.5rem;min-width:0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:.35rem max(6px,env(safe-area-inset-right,0px)) calc(.35rem + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+nav a{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem 0;border-radius:10px;font-size:.72rem;font-weight:600;color:var(--muted);text-decoration:none}
+nav a[aria-current=page]{color:var(--accent);background:var(--soft)}
+nav .brand{display:none}
+@media (min-width:860px){
+  .shell{display:grid;grid-template-columns:14rem minmax(0,1fr)}
+  nav{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;gap:.25rem;border:0;border-right:1px solid var(--line);padding:1.1rem .8rem}
+  nav a{flex-direction:row;gap:.7rem;padding:.6rem .7rem;font-size:.92rem}
+  nav .brand{display:flex;margin:0 0 1.2rem .3rem}
+  header.top .brand{visibility:hidden}
+  .wrap{width:100%;padding-bottom:3rem}
+}
+
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.kpis .card{padding:.75rem}
+.kpis strong{display:block;font:800 1.35rem/1.3 var(--head);font-variant-numeric:tabular-nums}
+.kpis span{font-size:.76rem;color:var(--muted)}
+.banner{background:var(--soft);border-color:transparent}
+.meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:.5rem}
+.meter i{display:block;height:100%;background:var(--accent)}
+.row{display:flex;gap:.8rem;align-items:center;min-width:0}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.thumb{width:5.2rem;aspect-ratio:16/9;flex:none;border-radius:8px;background:linear-gradient(135deg,var(--accent),#20343f) center/cover;border:0;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff}
+.timer{font-variant-numeric:tabular-nums;font-weight:600}
+.acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.empty{text-align:center;padding:2rem 1rem}
+.empty .btn{margin-top:1rem}
+.log{list-style:none;margin:.6rem 0 0;padding:0}
+.log li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-top:1px solid var(--line)}
+.log time{color:var(--muted);white-space:nowrap}
+
+label,legend{display:block;font-weight:600;margin-bottom:.35rem;padding:0}
+input[type=text],input[type=tel],input[type=search],input[type=datetime-local],select{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem}
+#orders:empty{display:none}
+.payto{font:700 1.15rem/1.4 var(--head);margin:.35rem 0;overflow-wrap:anywhere}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.pills{display:flex;flex-wrap:wrap;gap:.45rem}
+.pills button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem .85rem;font-weight:500;cursor:pointer}
+.pills button[aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:600}
+.err{color:var(--live);font-weight:600}
+.err:empty{display:none}
+.drop{display:block;border:1.5px dashed var(--line);background:var(--surface);border-radius:14px;padding:1.4rem 1rem;text-align:center;cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:2px solid var(--accent)}
+.plans{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+.plans .best{border-color:var(--accent);border-width:2px}
+.price{font:800 1.8rem/1.2 var(--head)}
+.plans ul{list-style:none;padding:0;margin:.7rem 0 1rem}
+.plans li{padding:.2rem 0}
+details{border-top:1px solid var(--line);padding:.7rem 0}
+details:first-of-type{border-top:0}
+summary{font-weight:600;cursor:pointer}
+details p{color:var(--muted);margin-top:.4rem}
+dialog{border:1px solid var(--line);border-radius:14px;padding:1rem;width:min(34rem,calc(100% - 32px));background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(5,10,14,.6)}
+dialog video{width:100%;max-height:60vh;border-radius:8px;margin:.75rem 0;background:#000}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));max-width:26rem;margin-inline:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:.7rem 1rem;font-weight:500;z-index:8}
+
+/* Background: soft teal and blue light with faint broadcast rings */
+:root{--glow-a:rgba(10,110,106,.17);--glow-b:rgba(52,92,170,.11);--ring:rgba(10,110,106,.13);--shadow:0 1px 2px rgba(15,27,36,.05),0 10px 26px -16px rgba(15,27,36,.22)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow-a:rgba(60,189,181,.18);--glow-b:rgba(88,126,220,.14);--ring:rgba(120,220,212,.11);--shadow:0 12px 30px -16px rgba(0,0,0,.75)}}
+:root[data-theme="dark"]{--glow-a:rgba(60,189,181,.18);--glow-b:rgba(88,126,220,.14);--ring:rgba(120,220,212,.11);--shadow:0 12px 30px -16px rgba(0,0,0,.75)}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:radial-gradient(36rem 26rem at 100% 0,var(--glow-a),transparent 70%),radial-gradient(34rem 30rem at 0 45%,var(--glow-b),transparent 70%)}
+body::after{background:repeating-radial-gradient(circle at 100% 0,transparent 0 43px,var(--ring) 43px 44px);-webkit-mask-image:radial-gradient(30rem 30rem at 100% 0,#000,transparent 75%);mask-image:radial-gradient(30rem 30rem at 100% 0,#000,transparent 75%)}
+
+/* Type */
+body{font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1{font-size:1.7rem;line-height:1.22;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+h1+p{margin-top:.25rem}
+h2{font-weight:600;letter-spacing:-.015em}
+.brand{letter-spacing:-.025em}
+label,legend{font-size:.84rem;letter-spacing:.015em}
+.kpis strong{font-size:1.45rem;font-weight:700;letter-spacing:-.03em}
+.kpis span{display:block;font-size:.66rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.45}
+.price{font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.card{box-shadow:var(--shadow)}
+.banner{background:linear-gradient(135deg,var(--soft),var(--surface));border-color:var(--line)}
+.welcome{padding-block:6rem 2rem}
+.welcome h1{font-size:2.3rem;line-height:1.15}
+.welcome h1 em{font-style:normal;color:var(--accent)}
+.welcome h1+p{margin-top:.9rem;font-size:1.05rem}
+
+/* Signed-in home */
+:root{--accent:#3355e8;--soft:#e9eefd;--grad:linear-gradient(135deg,#2563eb,#4f46e5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#8ea2ff;--on-accent:#0b1236;--soft:#1c2547;--glow-a:rgba(99,120,255,.18);--ring:rgba(140,160,255,.1)}}
+:root[data-theme="dark"]{--accent:#8ea2ff;--on-accent:#0b1236;--soft:#1c2547;--glow-a:rgba(99,120,255,.18);--ring:rgba(140,160,255,.1)}
+:root{--glow-a:rgba(51,85,232,.12);--ring:rgba(51,85,232,.09)}
+.hello{display:flex;align-items:center;gap:.75rem;flex:1;min-width:0}
+.hello h1{font-size:1.2rem}
+.hello p{font-size:.85rem}
+.avatar{width:3rem;height:3rem;flex:none;border-radius:50%;border:2px solid #7c3aed;background:#ef6c00 center/cover;color:#fff;display:grid;place-items:center;font:700 1.2rem var(--head);text-decoration:none}
+.badge{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:.45rem .8rem;font-size:.75rem;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap;margin-left:auto}
+.tile{width:3rem;height:3rem;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.tile.green{background:rgba(22,163,74,.13);color:#16a34a}
+.tile.violet{background:rgba(147,51,234,.13);color:#9333ea}
+.trial .foot{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.7rem;color:var(--accent);font-size:.83rem;font-weight:500}
+.trial .btn{background:var(--grad);border:0;color:#fff}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.action{display:flex;align-items:center;gap:.7rem;text-align:left;cursor:pointer;text-decoration:none;color:inherit;width:100%;padding:.8rem}
+.action strong{display:block;font-weight:600;line-height:1.3}
+.action small{display:block;color:var(--muted);font-size:.8rem}
+.quick .tile{width:2.6rem;height:2.6rem}
+.wide{grid-column:1/-1}
+.fab{position:fixed;right:18px;bottom:calc(6rem + env(safe-area-inset-bottom,0px));z-index:6;width:3.5rem;height:3.5rem;border:0;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px -8px rgba(37,99,235,.7)}
+.fab svg.i{width:1.6rem;height:1.6rem}
+@media (min-width:860px){header.top .brand{display:none}.fab{bottom:24px}}
+</style>
+<script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+<body>
+<div class="welcome" id="welcome">
+  <div class="brand"><b></b>Loop Cast</div>
+  <h1>Stream your videos <em>24/7</em></h1>
+  <p class="muted">Upload once, choose where it goes, and keep your channel live.</p>
+  <div id="gbtn" style="display:flex;justify-content:center;margin:1.5rem 0 1rem" hidden></div>
+  <button class="btn block" type="button" data-act="enter">Open the demo</button>
+  <p class="muted">Demo version. Broadcasting and payments are not connected yet.</p>
+</div>
+
+<div class="shell" id="app" hidden>
+  <nav aria-label="Main"></nav>
+  <div class="wrap">
+    <header class="top">
+      <span class="brand" id="topBrand"><b></b>Loop Cast</span>
+      <div class="hello" id="hello">
+        <a class="avatar" href="#account" id="avatar" aria-label="Account">D</a>
+        <div class="grow"><h1 id="greet">Hey, there 👋</h1><p class="muted">Manage your streams in one place</p></div>
+      </div>
+      <a class="badge" href="#plans" id="plan">FREE</a>
+    </header>
+    <main>
+      <section data-view="home" class="stack"></section>
+
+      <section data-view="new" hidden>
+        <form id="form" class="stack" novalidate>
+          <div><h1>New stream</h1><p class="muted">Set it up once. The video loops until you stop it.</p></div>
+          <div><label for="sname">Stream name</label><input type="text" id="sname" maxlength="60" placeholder="e.g. Evening music loop"></div>
+          <fieldset><legend>Destination</legend><div class="pills" id="platforms"></div></fieldset>
+          <div><label for="video">Video</label><select id="video"></select></div>
+          <fieldset><legend>Start</legend><div class="pills" id="when"></div></fieldset>
+          <div id="atBox" hidden><label for="at">Start time</label><input type="datetime-local" id="at"></div>
+          <div><label for="stop">Auto-stop</label><select id="stop"><option value="0">Never</option><option value="6">After 6 hours</option><option value="12">After 12 hours</option><option value="24">After 24 hours</option></select></div>
+          <p class="card muted">Your stream key is added after a streaming server is connected. This demo does not ask for it.</p>
+          <p class="err" id="formErr" role="alert"></p>
+          <button class="btn block" type="submit" id="submit">Go live (demo)</button>
+        </form>
+      </section>
+
+      <section data-view="streams" class="stack" hidden></section>
+
+      <section data-view="videos" class="stack" hidden>
+        <div><h1>Videos</h1><p class="muted">MP4 only. 2500 Kbps bitrate recommended.</p></div>
+        <label class="drop" id="drop"><input type="file" id="file" accept="video/mp4" multiple><strong>Choose or drop MP4 files</strong><br><span class="muted">They stay on your device in this demo.</span></label>
+        <p class="err" id="fileErr" role="alert"></p>
+        <div id="storage"></div>
+        <input type="search" id="search" placeholder="Search videos" aria-label="Search videos">
+        <div id="library" class="stack"></div>
+      </section>
+
+      <section data-view="plans" class="stack" hidden>
+        <div><h1>Plans</h1><p class="muted">Sample prices in taka. Pay with bKash, Nagad or USDT.</p></div>
+        <div id="orders"></div>
+        <div class="pills" id="period"></div>
+        <div class="plans" id="cards"></div>
+      </section>
+
+      <section data-view="account" class="stack" hidden>
+        <h1>Settings</h1>
+        <div class="card between"><div><h2 id="uname">Demo user</h2><p class="muted" id="umail"></p><p class="muted" id="plan2">Free plan</p></div><a class="btn ghost sm" href="#plans">Manage plan</a></div>
+        <div class="card"><h2>Appearance</h2><div class="pills" id="themes" style="margin-top:.6rem"></div></div>
+        <div class="card">
+          <details><summary>How do I start a stream?</summary><p>Upload a video, open New stream, pick a destination and video, then go live.</p></details>
+          <details><summary>What is a slot?</summary><p>One slot runs one stream. Two slots run two streams at the same time.</p></details>
+          <details><summary>Refer and earn</summary><p>Invite other creators and earn perks. Referral links are not connected yet.</p></details>
+          <details><summary>Contact support</summary><p>Support chat is not connected yet.</p></details>
+          <details><summary>Privacy policy</summary><p>Your privacy policy goes here.</p></details>
+          <details><summary>Terms and conditions</summary><p>Your terms go here.</p></details>
+        </div>
+        <button class="btn danger" type="button" data-act="out">Sign out</button>
+      </section>
+    </main>
+  </div>
+</div>
+<button class="fab" id="fab" type="button" data-act="support" aria-label="Support" hidden></button>
+<dialog id="dlg" aria-label="Video preview"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const q=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 3 9.5 3S12 7 12 7s0-4 2.500-4S15 7 12 7"/>',up:'<path d="M7 18a4 4 0 01-.5-8 6 6 0 0111.5 1.500 3.300 3.300 0 01-.5 6.500M12 19v-7M9 15l3-3 3 3"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',head:'<path d="M4 14v-2a8 8 0 0116 0v2M4 14h3v5H4zM17 14h3v5h-3zM20 19c0 2-3 2-6 2"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',live:'<circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6 6 0 000 9M16.5 7.5a6 6 0 010 9M4.6 4.6a10 10 0 000 14.8M19.4 4.6a10 10 0 010 14.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',film:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',loop:'<path d="M17 3l4 4-4 4M3 11a4 4 0 014-4h14M7 21l-4-4 4-4M21 13a4 4 0 01-4 4H3"/>'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const DEST=['YouTube','Facebook','Instagram','TikTok','Custom RTMP'];
+const PLANS=[{n:1,w:600,m:1600,y:16000,gb:5},{n:2,w:900,m:2800,y:28000,gb:10},{n:5,w:2000,m:6100,y:61000,gb:50}];
+const PER={w:['Weekly',7,'week'],m:['Monthly',30,'month'],y:['Yearly',365,'year']};
+const LIMIT=2*1024**3;
+let videos=[{id:'v1',name:'Sample video.mp4',size:48*1024**2,dur:600,sample:true}], streams=[], log=[];
+let seq=2, dest='', when='now', per='m', allowed=1, trialEnd=0, armed='', armTimer, toastTimer, theme='system';
+const hostTheme=document.documentElement.getAttribute('data-theme');
+
+// Your receiving details go here. Keep them empty until streaming really works.
+const PAY={bkash:'',nagad:'',usdt:'',network:'TRC20',bdtPerUsdt:0};
+const METHODS={bkash:'bKash',nagad:'Nagad',usdt:'USDT'};
+let orders=[], checkout=null;
+const slotText=n=>n+(n>1?' slots':' slot');
+const setPlan=t=>{$('plan').textContent=t==='Free plan'?'FREE':t;$('plan2').textContent=t};
+function drawCheckout(){
+  const c=checkout,m=c.method,coin=m==='usdt',to=PAY[m],bdt='BDT '+c.amount.toLocaleString('en-US');
+  const amt=!coin?bdt:PAY.bdtPerUsdt?(c.amount/PAY.bdtPerUsdt).toFixed(2)+' USDT':'the USDT value of '+bdt;
+  $('dlg').setAttribute('aria-label','Checkout');
+  $('dlg').innerHTML=`<form id="payForm" class="stack" novalidate>
+    <div><h2>Checkout</h2><p class="muted">${slotText(c.n)} · ${PER[c.per][0]} · ${bdt}</p></div>
+    <div class="pills">${Object.entries(METHODS).map(([k,t])=>`<button type="button" data-method="${k}" aria-pressed="${k===m}">${t}</button>`).join('')}</div>
+    <div class="card"><p>${coin?`Send <b>${amt}</b> on the ${PAY.network} network to`:`Send <b>${amt}</b> from your ${METHODS[m]} app to`}</p>
+      <p class="payto">${to?esc(to):coin?'Wallet address not added yet':'Number not added yet'}</p>${to?`<button class="btn ghost sm" type="button" data-copy="${esc(to)}">Copy</button>`:''}</div>
+    ${coin?'':`<div><label for="sender">Your ${METHODS[m]} number</label><input type="tel" id="sender" placeholder="01XXXXXXXXX"></div>`}
+    <div><label for="trx">${coin?'Transaction hash (TxID)':'Transaction ID'}</label><input type="text" id="trx" autocomplete="off" autocapitalize="off"></div>
+    <p class="muted">Demo checkout: nothing is sent or charged. Never share your PIN or OTP.</p>
+    <p class="err" id="payErr" role="alert"></p>
+    <button class="btn block" type="submit">Submit for verification</button>
+    <button class="btn ghost block" type="button" data-act="close">Cancel</button></form>`;
+}
+
+const mb=b=>b>=1024**3?(b/1024**3).toFixed(2)+' GB':(b/1024**2).toFixed(1)+' MB';
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000));return [s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')};
+const dur=s=>s?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'';
+const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const dt=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const used=()=>videos.filter(v=>!v.sample).reduce((a,v)=>a+v.size,0);
+const busy=()=>streams.filter(s=>s.status!=='ended').length;
+const note=t=>{log.unshift({t:Date.now(),text:t});log.length=Math.min(log.length,6)};
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500)}
+const thumb=v=>`<button class="thumb" type="button" data-play="${v.id}" aria-label="Preview ${esc(v.name)}"${v.thumb?` style="background-image:url(${v.thumb})"`:''}>${v.thumb?'':icon('film')}</button>`;
+
+function streamCard(s){
+  const chip={live:'<span class="chip live">Live (demo)</span>',scheduled:'<span class="chip wait">Scheduled</span>',ended:'<span class="chip off">Ended</span>'}[s.status];
+  const info=s.status==='live'?`On air <span class="timer" data-t="${s.start}">${hms(Date.now()-s.start)}</span>`:s.status==='scheduled'?`Starts ${dt(s.start)}`:`Ran ${hms(s.ran)}`;
+  const k='s'+s.id;
+  return `<article class="card"><div class="between"><h2 class="grow">${esc(s.name)}</h2>${chip}</div>
+  <p class="muted">${s.platform} · ${esc(s.videoName)}</p><p>${info}${s.hours&&s.status!=='ended'?` · stops after ${s.hours} h`:''}</p>
+  <div class="acts">${s.status==='ended'?`<button class="btn ghost sm" type="button" data-again="${s.id}">Set up again</button><button class="btn ghost sm" type="button" data-drop="${s.id}">Remove</button>`:`<button class="btn danger sm" type="button" data-stop="${s.id}">${armed===k?'Tap again to stop':s.status==='live'?'Stop stream':'Cancel'}</button>`}</div></article>`;
+}
+const empty=(t,p)=>`<div class="card empty"><h2>${t}</h2><p class="muted">${p}</p><a class="btn" href="#new">${icon('plus')}New stream</a></div>`;
+
+function renderHome(){
+  const live=streams.filter(s=>s.status==='live'), on=streams.filter(s=>s.status!=='ended');
+  const on_=trialEnd>Date.now();
+  q('[data-view=home]').innerHTML=`<div class="card trial"><div class="row"><span class="tile">${icon('gift')}</span>${on_?`<div class="grow"><h2>Demo trial running</h2><p class="timer" data-left="${trialEnd}">${hms(trialEnd-Date.now())}</p></div>`:`<div class="grow"><h2>Start Free Trial</h2><p class="muted">Unlock 24/7 cloud live streaming.</p></div><button class="btn sm" type="button" data-act="trial">Start Trial</button>`}</div><p class="foot">✓ Instant access • No credit card required</p></div>
+  <h2>Quick Actions</h2>
+  <div class="quick"><a class="card action" href="#new"><span class="tile">${icon('live')}</span><span><strong>Start Stream</strong><small>Go live now</small></span></a>
+  <button class="card action" type="button" data-act="upload"><span class="tile green">${icon('up')}</span><span><strong>Upload Video</strong><small>Add to library</small></span></button>
+  <button class="card action wide" type="button" data-act="howto"><span class="tile violet">${icon('help')}</span><span class="grow"><strong>How to use the app?</strong><small>Learn how to get started</small></span><span class="muted">›</span></button></div>
+  <div class="kpis"><div class="card"><strong>${live.length}/${allowed}</strong><span>Streams live</span></div><div class="card"><strong>${videos.length}</strong><span>Videos</span></div><div class="card"><strong>${mb(used()).replace(/\.\d+/,'')}</strong><span>of 2 GB used</span></div></div>
+  ${on.map(streamCard).join('')}
+  <div class="card"><h2>Recent activity</h2>${log.length?`<ul class="log">${log.map(l=>`<li><span class="grow">${esc(l.text)}</span><time>${tm(l.t)}</time></li>`).join('')}</ul>`:'<p class="muted">Uploads and stream changes will show here.</p>'}</div>`;
+}
+function info(title,body){
+  $('dlg').setAttribute('aria-label',title);
+  $('dlg').innerHTML=`<div class="stack"><h2>${title}</h2>${body}<button class="btn ghost block" type="button" data-act="close">Close</button></div>`;
+  $('dlg').showModal();
+}
+function renderStreams(){
+  q('[data-view=streams]').innerHTML=`<div><h1>Streams</h1><p class="muted">${busy()} of ${allowed} slot${allowed>1?'s':''} in use</p></div>`+(streams.length?streams.map(streamCard).join(''):empty('No streams yet','Live, scheduled and ended streams appear here.'));
+}
+function renderForm(){
+  $('platforms').innerHTML=DEST.map(d=>`<button type="button" data-dest="${d}" aria-pressed="${d===dest}">${d}</button>`).join('');
+  $('when').innerHTML=[['now','Start now'],['later','Schedule']].map(([k,t])=>`<button type="button" data-when="${k}" aria-pressed="${k===when}">${t}</button>`).join('');
+  const cur=$('video').value;
+  $('video').innerHTML='<option value="">Choose a video</option>'+videos.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('');
+  if(videos.some(v=>v.id===cur))$('video').value=cur;
+  $('atBox').hidden=when==='now';
+  $('submit').textContent=when==='now'?'Go live (demo)':'Schedule (demo)';
+}
+function renderVideos(){
+  $('storage').innerHTML=`<div class="between"><span>Storage</span><span class="muted">${mb(used())} of 2 GB</span></div><div class="meter"><i style="width:${Math.min(100,used()/LIMIT*100)}%"></i></div>`;
+  const list=videos.filter(v=>v.name.toLowerCase().includes($('search').value.trim().toLowerCase()));
+  $('library').innerHTML=list.length?list.map(v=>`<article class="card"><div class="row">${thumb(v)}<div class="grow"><h2>${esc(v.name)}</h2><p class="muted">${[dur(v.dur),mb(v.size),v.sample?'sample':''].filter(Boolean).join(' · ')}</p></div></div>
+  <div class="acts"><button class="btn sm" type="button" data-use="${v.id}">Use in stream</button><button class="btn ghost sm" type="button" data-del="${v.id}">${armed===v.id?'Tap again to delete':'Delete'}</button></div></article>`).join(''):'<p class="muted">No videos found.</p>';
+}
+function renderPlans(){
+  $('orders').innerHTML=orders.map(o=>`<div class="card"><div class="between"><h2>${slotText(o.n)} · ${PER[o.per][0]}</h2><span class="chip wait">Pending verification</span></div><p class="muted grow">${METHODS[o.method]} · ${esc(o.trx)}</p><div class="acts"><button class="btn sm" type="button" data-approve="1">Approve (demo)</button><button class="btn ghost sm" type="button" data-cancel="1">Cancel order</button></div></div>`).join('');
+  $('period').innerHTML=Object.entries(PER).map(([k,v])=>`<button type="button" data-per="${k}" aria-pressed="${k===per}">${v[0]}</button>`).join('');
+  $('cards').innerHTML=PLANS.map(p=>`<article class="card${p.n===2?' best':''}"><div class="between"><h2>${p.n} slot${p.n>1?'s':''}</h2>${p.n===2?'<span class="chip">Suggested</span>':''}</div>
+  <p><span class="price">BDT ${p[per].toLocaleString('en-US')}</span> <span class="muted">/ ${PER[per][2]}</span></p><p class="muted">About BDT ${Math.floor(p[per]/PER[per][1])} a day</p>
+  <ul><li>${p.n} stream${p.n>1?'s':''} at once</li><li>${p.gb} GB video storage</li><li>720p, no watermark</li></ul><button class="btn block${p.n===2?'':' ghost'}" type="button" data-buy="${p.n}">Buy plan</button></article>`).join('');
+}
+function renderThemes(){$('themes').innerHTML=['system','light','dark'].map(t=>`<button type="button" data-theme-set="${t}" aria-pressed="${t===theme}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
+function setTheme(t){theme=t;const r=document.documentElement,v=t==='system'?hostTheme:t;v?r.setAttribute('data-theme',v):r.removeAttribute('data-theme');try{localStorage.setItem('lc-theme',t)}catch(e){}renderThemes()}
+const all=()=>{renderHome();renderStreams();renderForm();renderVideos();renderPlans()};
+
+function route(){
+  const views=['home','new','streams','videos','plans','account'], h=location.hash.slice(1), v=views.includes(h)?h:'home';
+  document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(v==='plans'?'account':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('hello').hidden=v!=='home';$('topBrand').hidden=v==='home';
+  armed='';all();window.scrollTo(0,0);
+}
+function end(s,why){s.ran=s.status==='live'?Date.now()-s.start:0;s.status='ended';note(`${s.name} ${why}`)}
+function arm(k){armed=k;clearTimeout(armTimer);armTimer=setTimeout(()=>{armed='';all()},4000);all()}
+function play(id){
+  const v=videos.find(x=>x.id===id),d=$('dlg');
+  d.innerHTML=`<h2>${esc(v.name)}</h2>${v.url?`<video controls playsinline src="${v.url}"></video>`:'<p class="muted" style="margin:1rem 0">The sample has no video file. Upload your own to preview it.</p>'}<button class="btn ghost block" type="button" data-act="close">Close</button>`;
+  d.showModal();
+}
+function inspect(v){
+  const el=document.createElement('video');el.muted=true;el.preload='auto';el.playsInline=true;
+  el.onloadedmetadata=()=>{v.dur=el.duration;el.currentTime=Math.min(1,el.duration/2);all()};
+  el.onseeked=()=>{try{const c=document.createElement('canvas');c.width=320;c.height=180;c.getContext('2d').drawImage(el,0,0,320,180);v.thumb=c.toDataURL('image/jpeg',.7)}catch(e){}all()};
+  el.src=v.url;
+}
+function add(files){
+  $('fileErr').textContent='';
+  for(const f of files){
+    if(!/\.mp4$/i.test(f.name))$('fileErr').textContent=f.name+' is not an MP4.';
+    else if(used()+f.size>LIMIT)$('fileErr').textContent=f.name+' would go over 2 GB.';
+    else{const v={id:'v'+seq++,name:f.name,size:f.size,url:URL.createObjectURL(f)};videos.unshift(v);note(f.name+' added');inspect(v)}
+  }
+  all();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.act==='enter')showApp(null);
+  else if(d.act==='upload'){location.hash='videos';$('file').click()}
+  else if(d.act==='howto')info('How to use the app','<ol><li>Upload an MP4 video.</li><li>Open Stream and pick a destination.</li><li>Choose your video, then go live.</li></ol>');
+  else if(d.act==='support')info('Support','<p class="muted">Support chat is not connected yet.</p>');
+  else if(d.act==='out'){streams=[];log=[];orders=[];allowed=1;signOutGoogle();setPlan('Free plan');location.hash='';$('fab').hidden=true;$('app').hidden=true;$('welcome').hidden=false;window.scrollTo(0,0)}
+  else if(d.act==='trial'){trialEnd=Date.now()+12*3600e3;note('Demo trial started');all()}
+  else if(d.act==='close'){$('dlg').close();$('dlg').innerHTML=''}
+  else if(d.dest){dest=d.dest;renderForm()}
+  else if(d.when){when=d.when;renderForm()}
+  else if(d.per){per=d.per;renderPlans()}
+  else if(d.themeSet)setTheme(d.themeSet);
+  else if(d.play)play(d.play);
+  else if(d.use){$('video').value=d.use;location.hash='new'}
+  else if(d.del){
+    if(streams.some(s=>s.videoId===d.del&&s.status!=='ended'))toast('Stop the stream using this video first.');
+    else if(armed!==d.del)arm(d.del);
+    else{const v=videos.find(x=>x.id===d.del);if(v.url)URL.revokeObjectURL(v.url);videos=videos.filter(x=>x!==v);note(v.name+' deleted');armed='';all()}
+  }
+  else if(d.stop){
+    if(armed!=='s'+d.stop)arm('s'+d.stop);
+    else{const s=streams.find(x=>x.id===d.stop);end(s,s.status==='live'?'stopped':'cancelled');armed='';all()}
+  }
+  else if(d.drop){streams=streams.filter(s=>s.id!==d.drop);all()}
+  else if(d.again){const s=streams.find(x=>x.id===d.again);$('sname').value=s.name;dest=s.platform;$('video').value=s.videoId;$('stop').value=s.hours;when='now';location.hash='new'}
+  else if(d.buy){const n=+d.buy;
+    if(busy()>n)toast('Stop some streams before choosing fewer slots.');
+    else{checkout={n,per,amount:PLANS.find(p=>p.n===n)[per],method:'bkash'};drawCheckout();$('dlg').showModal()}}
+  else if(d.method){checkout.method=d.method;drawCheckout()}
+  else if(d.copy)navigator.clipboard.writeText(d.copy).then(()=>b.textContent='Copied',()=>b.textContent='Select it and copy');
+  else if(d.approve){const o=orders[0];
+    if(busy()>o.n)toast('Stop some streams first.');
+    else{allowed=o.n;setPlan(`${slotText(o.n)} · ${PER[o.per][0]}`);orders=[];note('Plan activated (demo)');all();toast('Plan activated (demo).')}}
+  else if(d.cancel){orders=[];all()}
+});
+$('dlg').addEventListener('submit',e=>{
+  e.preventDefault();
+  const sender=$('sender'), trx=$('trx').value.trim();
+  if(sender&&!/^01[3-9]\d{8}$/.test(sender.value.trim()))$('payErr').textContent='Enter your 11-digit mobile number.';
+  else if(trx.length<8)$('payErr').textContent='Enter the transaction ID.';
+  else{orders=[{...checkout,trx}];note(`${METHODS[checkout.method]} payment submitted (demo)`);$('dlg').close();all();toast('Submitted. Waiting for verification (demo).')}
+});
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=videos.find(x=>x.id===$('video').value), at=when==='later'?new Date($('at').value).getTime():Date.now(), err=$('formErr');
+  if(!dest||!v)err.textContent='Choose a destination and a video.';
+  else if(when==='later'&&!(at>Date.now()))err.textContent='Pick a start time in the future.';
+  else if(busy()>=allowed)err.textContent='All slots are in use. Stop a stream or choose a bigger plan.';
+  else{
+    const s={id:String(seq++),name:$('sname').value.trim()||dest+' stream',platform:dest,videoId:v.id,videoName:v.name,status:when==='now'?'live':'scheduled',start:at,hours:+$('stop').value};
+    streams.unshift(s);note(`${s.name} ${when==='now'?'went live (demo)':'scheduled'}`);
+    err.textContent='';$('sname').value='';location.hash='streams';
+  }
+});
+$('file').addEventListener('change',e=>{add(e.target.files);e.target.value=''});
+['dragover','dragleave','drop'].forEach(n=>$('drop').addEventListener(n,e=>{e.preventDefault();$('drop').classList.toggle('over',n==='dragover');if(n==='drop')add(e.dataTransfer.files)}));
+$('search').addEventListener('input',renderVideos);
+$('dlg').addEventListener('close',()=>$('dlg').innerHTML='');
+setInterval(()=>{
+  let changed=false;
+  for(const s of streams){
+    if(s.status==='scheduled'&&Date.now()>=s.start){s.status='live';note(s.name+' went live (demo)');changed=true}
+    if(s.status==='live'&&s.hours&&Date.now()>=s.start+s.hours*3600e3){end(s,'stopped automatically');changed=true}
+  }
+  if(changed)all();
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=hms(Date.now()-el.dataset.t));
+  document.querySelectorAll('[data-left]').forEach(el=>el.textContent=hms(el.dataset.left-Date.now()));
+},1000);
+q('nav').innerHTML='<span class="brand"><b></b>Loop Cast</span>'+[['home','Home','home'],['new','Stream','live'],['streams','Live','loop'],['videos','Videos','film'],['account','Settings','gear']].map(([h,t,i])=>`<a href="#${h}">${icon(i)}${t}</a>`).join('');
+$('fab').innerHTML=icon('head');
+document.querySelectorAll('.brand b').forEach(b=>b.innerHTML=icon('loop'));
+window.addEventListener('hashchange',route);
+try{theme=localStorage.getItem('lc-theme')||'system'}catch(e){}
+setTheme(theme);all();route();
+
+// Paste your Google OAuth Web client ID between the quotes.
+const GOOGLE_CLIENT_ID='421894159163-mpdtii3lr8fc0u97m32fi1o5l8t4ihlr.apps.googleusercontent.com';
+const USER_KEY='lc-user';
+function showApp(u){
+  const name=u?(u.name||u.email):'Demo user', first=u?(u.given_name||name.split(' ')[0]):'there';
+  $('uname').textContent=name;$('umail').textContent=u&&u.email||'';
+  $('greet').textContent=`Hey, ${first} 👋`;
+  const a=$('avatar'), pic=u&&/^https:\/\/[\w.-]+\.googleusercontent\.com\/[\w\-./=]+$/.test(u.picture||'')?u.picture:'';
+  a.style.backgroundImage=pic?`url("${pic}")`:'';a.textContent=pic?'':name[0].toUpperCase();
+  $('welcome').hidden=true;$('app').hidden=false;$('fab').hidden=false;route();
+}
+function onGoogle(res){
+  const b=res.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  const t=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
+  const u={name:t.name,given_name:t.given_name,email:t.email,picture:t.picture};
+  try{localStorage.setItem(USER_KEY,JSON.stringify(u))}catch(e){}
+  showApp(u);
+}
+function signOutGoogle(){
+  try{localStorage.removeItem(USER_KEY)}catch(e){}
+  if(GOOGLE_CLIENT_ID&&window.google)google.accounts.id.disableAutoSelect();
+}
+try{const u=JSON.parse(localStorage.getItem(USER_KEY));if(u&&(u.name||u.email))showApp(u)}catch(e){}
+window.addEventListener('load',()=>{
+  if(!GOOGLE_CLIENT_ID||!window.google)return;
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
+  $('gbtn').hidden=false;
+  google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',shape:'pill',text:'signin_with',width:280});
+  q('[data-act=enter]').hidden=true;
+});
+</script>
+
+</body>
+</html>
